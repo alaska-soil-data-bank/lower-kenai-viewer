@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lower Kenai Peatland Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <button id="panel-toggle" aria-expanded="true" aria-controls="panel">Layers</button>
+  <aside id="panel">
+    <h1>Lower Kenai Peatland Viewer</h1>
+    <p class="hint">Click the map to compare values across the visible layers.</p>
+    <fieldset id="basemaps"><legend>Basemap</legend></fieldset>
+    <label class="row"><input type="checkbox" id="boundary-toggle" checked> Study area boundary</label>
+    <div id="groups"><p class="hint">Loading layers…</p></div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

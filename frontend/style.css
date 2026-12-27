@@ -1,0 +1,49 @@
+html, body { height: 100%; margin: 0; }
+body { font: 13px/1.4 "Helvetica Neue", Arial, sans-serif; color: #222; }
+#map { height: 100%; width: 100%; }
+
+#panel {
+  position: absolute; top: 10px; right: 10px; z-index: 1000;
+  width: 310px; max-height: calc(100% - 50px); overflow-y: auto;
+  box-sizing: border-box; padding: 12px;
+  background: white; border: 2px solid #999;
+}
+#panel.closed { display: none; }
+#panel h1 { font-size: 16px; margin: 0 60px 4px 0; }
+.hint { color: #555; margin: 0 0 8px; }
+
+#panel-toggle {
+  position: absolute; top: 18px; right: 34px; z-index: 1001;
+  background: white; border: 1px solid #999; padding: 4px 8px; cursor: pointer;
+}
+
+#basemaps { border: 0; padding: 0; margin: 0 0 6px; }
+#basemaps legend { font-weight: bold; padding: 0; }
+#basemaps label { margin-right: 10px; }
+
+details.group { border-top: 1px solid #ccc; padding: 6px 0; }
+details.group > summary { font-weight: bold; cursor: pointer; padding: 2px 0; }
+.count { font-weight: normal; color: #555; }
+
+.row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 0; cursor: pointer; }
+.row input { margin: 2px 0 0; flex: none; }
+
+.layer-body { margin: 0 0 8px 20px; }
+.layer-body input[type=range] { width: 100%; margin: 2px 0 6px; }
+.error { color: #b00020; }
+
+.legend-gradient { height: 14px; border: 1px solid #777; }
+.legend-labels { display: flex; justify-content: space-between; }
+.legend-classes { max-height: 210px; overflow-y: auto; }
+.legend-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 3px; }
+.legend-swatch { flex: none; width: 14px; height: 14px; border: 1px solid #777; margin-top: 1px; }
+
+.locate-button { background: white; border: 2px solid #999; padding: 6px 10px; cursor: pointer; font-size: 14px; }
+
+.values { border-collapse: collapse; margin: 4px 0; }
+.values td { padding: 3px 0; vertical-align: top; border-top: 1px solid #ddd; }
+.values td:first-child { padding-right: 10px; color: #555; }
+
+@media (max-width: 600px) {
+  #panel { left: 10px; width: auto; max-height: 60%; }
+}

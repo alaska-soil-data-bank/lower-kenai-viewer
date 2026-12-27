@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+backend/.venv/
+.venv/
+
+# Environment / secrets
+.env
+*.env
+*.json.secret
+service-account*.json
+*-service-account.json
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
