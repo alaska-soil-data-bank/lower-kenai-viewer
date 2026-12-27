@@ -49,6 +49,17 @@ Colors:
   not deep, 2 = deep), limited to the all-peat binary. About 45% of deep-binary pixels fall outside
   the all-peat binary, so they are not drawn in this layer.
 
+- **Soil & Land Use Mask**: same asset, coastal water fill and rule as aksdb-viewer, clipped to the
+  study area. AKSDB predictions are hidden where it shows water, snow/ice or urban (codes 101–103,
+  `exclude_under_mask`), and clicks there return "No data". Other sources are not masked.
+- **Peatland agreement**: how many of six maps call each 10 m cell peatland: gSSURGO deep peat
+  > 10% of map unit, AKSDB deep peat binary, AKVEG peatland binary, Lara et al. (wet or moist), NWI
+  peatland label (1 = peatland or 2 = maybe peatland), and Chen et al. PeatCover. Peat-ML is not included. No data
+  counts as no vote, so cells under the AKSDB mask can reach at most 5. Edit `inputs` to change the
+  rule, and each class's `color` and `alpha` (0 = clear, 1 = solid) to change the look.
+
+`frontend/_headers` makes browsers check for new website files on every load.
+
 `frontend/boundary.json` is the dissolved outline (15 m simplification) of the
 `lowerkenai_PEW_Lower_Kenai_Study_Area` asset. Re-export it if the study area changes.
 

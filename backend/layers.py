@@ -18,6 +18,88 @@ def get_layer_config(layer_id: str):
     return cfg
 
 
+def _apply_coastal_fill(img, fill_cfg):
+    """Fill open water out to fill_km off the coast and clip the source
+    raster's values at clip_km offshore.
+
+    Works on raw (pre-transform) values. `distance_asset` is a precomputed
+    100 m raster (band `dist_m`: metres to the nearest coastline-polygon land;
+    band `foreign_land`: 1 on Canada/Russia land) — computing that distance
+    per tile is too heavy at low zooms. The coastline polygons themselves are
+    painted at tile resolution so the shoreline edge stays crisp.
+
+    Water is never painted over land: not over the coastline polygons, not
+    over Canada/Russia, and not over islands missing from the coastline file.
+    Those islands are found with ESA WorldCover (any class but water `80`),
+    not with the source raster, because the source codes some open ocean as
+    soil (`0`), so it can't tell ocean from an island by itself.
+
+    Within clip_km the source's own non-soil codes (valid_min..valid_max,
+    e.g. 101–105) win over the fill; beyond it they're dropped.
+    """
+    nodata = fill_cfg.get("nodata_sentinel", 255)
+    code_min = fill_cfg.get("code_min", 101)
+    code_max = fill_cfg.get("code_max", 105)
+    fill_m = fill_cfg.get("fill_km", 20) * 1000
+    clip_m = fill_cfg.get("clip_km", 10) * 1000
+
+    raw = img.unmask(nodata)
+    coast_land = ee.Image(0).paint(
+        ee.FeatureCollection(fill_cfg["coastline_asset"]), 1
+    )
+    zones = ee.Image(fill_cfg["distance_asset"])
+    dist = zones.select("dist_m")
+    foreign = zones.select("foreign_land")
+
+    worldcover = ee.ImageCollection("ESA/WorldCover/v200").first()
+    other_land = worldcover.neq(80).unmask(0)
+
+    is_land = coast_land.Or(foreign).Or(other_land)
+    near = coast_land.Or(dist.lte(clip_m))
+    is_code = raw.gte(code_min).And(raw.lte(code_max))
+
+    fill = is_land.Not().And(dist.lte(fill_m))
+
+    return (
+        ee.Image(nodata)
+        .where(fill, fill_cfg["fill_value"])
+        .where(near.And(is_code), raw)
+    )
+
+
+def _apply_exclusion_mask(img, excl_cfg):
+    """Mask pixels where the mask layer, exactly as displayed (coastal fill
+    included), has one of the given codes. Same rule as aksdb-viewer: AKSDB
+    predictions are hidden under water, snow/ice and urban."""
+    mask_img = get_layer_image(LAYERS[excl_cfg["layer"]]).unmask(0)
+    excluded = ee.Image(0)
+    for code in excl_cfg["codes"]:
+        excluded = excluded.Or(mask_img.eq(code))
+
+    return img.updateMask(excluded.Not())
+
+
+def _agreement_image(cfg):
+    """Number of input layers that call each pixel peatland.
+
+    An input votes when its public value is above `gt` or listed in `values`.
+    No data (including AKSDB pixels under the exclusion mask) is no vote.
+    """
+    count = ee.Image(0)
+    for item in cfg["inputs"]:
+        img = get_layer_image(LAYERS[item["layer"]])
+        if "gt" in item:
+            vote = img.gt(item["gt"])
+        else:
+            vote = ee.Image(0)
+            for value in item["values"]:
+                vote = vote.Or(img.eq(value))
+        count = count.add(vote.unmask(0))
+
+    extent = get_layer_image(LAYERS[cfg["extent_layer"]])
+    return count.updateMask(extent.mask()).rename("value")
+
+
 def get_layer_image(cfg):
     """Image in public units (what /value reports)."""
     if cfg["type"] == "peat_3class":
@@ -29,14 +111,29 @@ def get_layer_image(cfg):
         # which includes pixels flagged deep but not all-peat.
         return all_peat.add(all_peat.multiply(deep_peat.unmask(0))).rename("value")
 
+    if cfg["type"] == "agreement":
+        return _agreement_image(cfg)
+
     if cfg["type"] != "gee_image":
         raise ValueError(f"Unsupported layer type: {cfg['type']}")
 
     img = ee.Image(cfg["asset"]).select(cfg.get("band", 0)).rename("value")
 
+    if "coastal_fill" in cfg:
+        # Values that aren't mask codes become 0 (not masked).
+        fill_cfg = cfg["coastal_fill"]
+        img = _apply_coastal_fill(img, fill_cfg).rename("value")
+        img = img.where(img.gt(fill_cfg["code_max"]), 0)
+
     multiplier = cfg.get("value_multiplier", 1)
     if multiplier != 1:
         img = img.multiply(multiplier)
+
+    if "exclude_under_mask" in cfg:
+        img = _apply_exclusion_mask(img, cfg["exclude_under_mask"])
+
+    if "clip_asset" in cfg:
+        img = img.clipToCollection(ee.FeatureCollection(cfg["clip_asset"]))
 
     return img
 
@@ -55,7 +152,14 @@ def get_display_image(cfg):
 
     classes = cfg["classes"]
     index = list(range(len(classes)))
-    img = img.remap([c["value"] for c in classes], index)
+    values = [c["value"] for c in classes]
+
+    # Optional per-class `alpha`: a fractional mask draws partly transparent.
+    if any("alpha" in c for c in classes):
+        alphas = [c.get("alpha", 1) for c in classes]
+        img = img.updateMask(img.remap(values, alphas))
+
+    img = img.remap(values, index)
     palette = [c["color"] for c in classes]
 
     # A one-class layer needs max > min for Earth Engine to pick a color.

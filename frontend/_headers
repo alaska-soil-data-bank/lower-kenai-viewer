@@ -1,0 +1,6 @@
+# Cloudflare Pages response headers.
+# Make browsers revalidate the app's own files on every load (cheap 304 when
+# unchanged) so a new push shows up right away instead of after the default
+# 4-hour cache expires.
+/*
+  Cache-Control: no-cache

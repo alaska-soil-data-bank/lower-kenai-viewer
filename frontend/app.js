@@ -173,7 +173,10 @@ function legendHtml(layer) {
     const rows = new Map();
     for (const cls of layer.classes) {
       const label = cls.legend || cls.label;
-      rows.set(`${label}|${cls.color}`, { label, color: cls.color });
+      // Optional `alpha` (0-1) becomes the last two digits of #RRGGBBAA.
+      const alpha = Math.round((cls.alpha ?? 1) * 255).toString(16).padStart(2, "0");
+      const color = cls.color + alpha;
+      rows.set(`${label}|${color}`, { label, color });
     }
     return `<div class="legend-classes">${[...rows.values()]
       .map(

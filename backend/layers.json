@@ -1,4 +1,61 @@
 {
+  "nonsoil_mask_aksdb_v5": {
+    "name": "Soil & Land Use Mask v1-5",
+    "group": "AKSDB v0.1.7",
+    "type": "gee_image",
+    "asset": "projects/ee-jeli0026/assets/nonsoil_mask_v5_statewide_v20261017",
+    "coastal_fill": {
+      "coastline_asset": "projects/ee-jeli0026/assets/alaska_coastline_63360",
+      "distance_asset": "projects/ee-jeli0026/assets/alaska_coastal_distance_100m",
+      "fill_value": 101,
+      "fill_km": 20,
+      "clip_km": 10,
+      "code_min": 101,
+      "code_max": 105,
+      "nodata_sentinel": 255
+    },
+    "clip_asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_PEW_Lower_Kenai_Study_Area",
+    "scale": 10,
+    "unit": "",
+    "legend_type": "categorical",
+    "default_visible": true,
+    "opacity": 0.75,
+    "classes": [
+      {"value": 101, "label": "Water (Tier 1 - predictions excluded)", "color": "1f78b4"},
+      {"value": 102, "label": "Perennial snow/ice (Tier 1 - predictions excluded)", "color": "e0f3f8"},
+      {"value": 103, "label": "Urban (Tier 1 - predictions excluded)", "color": "404040"},
+      {"value": 104, "label": "Mining/extraction (Tier 2 - use predictions with caution)", "color": "ff00ff"},
+      {"value": 105, "label": "Agriculture (Tier 2 - use predictions with caution)", "color": "b8e186"}
+    ],
+    "absent_label": "Not masked"
+  },
+  "peat_agreement": {
+    "name": "Number of maps showing peatland (of 6)",
+    "group": "Peatland agreement",
+    "type": "agreement",
+    "inputs": [
+      {"layer": "gssurgo_deep_peat_pct", "gt": 10},
+      {"layer": "aksdb_deep_peat_binary", "values": [1]},
+      {"layer": "akveg_peat_binary", "values": [1]},
+      {"layer": "lara_2025", "values": [1, 2]},
+      {"layer": "nwi_peat_label", "values": [1, 2]},
+      {"layer": "chen_peatcover", "values": [1]}
+    ],
+    "extent_layer": "akveg_peat_binary",
+    "scale": 10,
+    "unit": "",
+    "legend_type": "categorical",
+    "opacity": 1,
+    "classes": [
+      {"value": 1, "label": "1 map", "color": "a100ff", "alpha": 0.15},
+      {"value": 2, "label": "2 maps", "color": "a100ff", "alpha": 0.32},
+      {"value": 3, "label": "3 maps", "color": "a100ff", "alpha": 0.49},
+      {"value": 4, "label": "4 maps", "color": "a100ff", "alpha": 0.66},
+      {"value": 5, "label": "5 maps", "color": "a100ff", "alpha": 0.83},
+      {"value": 6, "label": "6 maps", "color": "a100ff", "alpha": 1}
+    ],
+    "absent_label": "0 maps"
+  },
   "aksdb_peat_3class": {
     "name": "Peat 3-class (shallow / deep)",
     "group": "AKSDB v0.1.7",
@@ -20,6 +77,7 @@
     "group": "AKSDB v0.1.7",
     "type": "gee_image",
     "asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_aksdb_v1-7_allpeat20cm_binary35",
+    "exclude_under_mask": {"layer": "nonsoil_mask_aksdb_v5", "codes": [101, 102, 103]},
     "scale": 10,
     "unit": "",
     "legend_type": "categorical",
@@ -34,6 +92,7 @@
     "group": "AKSDB v0.1.7",
     "type": "gee_image",
     "asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_aksdb_v1-7_deeppeat40cm_binary25p5",
+    "exclude_under_mask": {"layer": "nonsoil_mask_aksdb_v5", "codes": [101, 102, 103]},
     "scale": 10,
     "unit": "",
     "legend_type": "categorical",
@@ -48,6 +107,7 @@
     "group": "AKSDB v0.1.7",
     "type": "gee_image",
     "asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_aksdb_v1-7_allpeat20cm",
+    "exclude_under_mask": {"layer": "nonsoil_mask_aksdb_v5", "codes": [101, 102, 103]},
     "scale": 10,
     "unit": "%",
     "legend_type": "continuous",
@@ -61,6 +121,7 @@
     "group": "AKSDB v0.1.7",
     "type": "gee_image",
     "asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_aksdb_v1-7_deeppeat40cm",
+    "exclude_under_mask": {"layer": "nonsoil_mask_aksdb_v5", "codes": [101, 102, 103]},
     "scale": 10,
     "unit": "%",
     "legend_type": "continuous",
