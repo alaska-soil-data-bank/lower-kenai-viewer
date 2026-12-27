@@ -56,7 +56,7 @@ Colors:
   > 10% of map unit, AKSDB deep peat binary, AKVEG peatland binary, Lara et al. (wet or moist), NWI
   peatland label (1 = peatland or 2 = maybe peatland), and Chen et al. PeatCover. Peat-ML is not included. No data
   counts as no vote, so cells under the AKSDB mask can reach at most 5. Edit `inputs` to change the
-  rule, and each class's `color` and `alpha` (0 = clear, 1 = solid) to change the look.
+  rule. Colors are six discrete magma stops (dark = 1 map, light = 6 maps); 0 maps is clear.
 
 `frontend/_headers` makes browsers check for new website files on every load.
 
