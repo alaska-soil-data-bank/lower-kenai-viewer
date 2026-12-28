@@ -2,7 +2,7 @@ from config import CORS_ORIGINS, GEE_PROJECT_ID
 
 import ee
 import google.auth
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from layers import (
@@ -10,6 +10,7 @@ from layers import (
     get_layer_config,
     get_layer_image,
     public_layer_metadata,
+    query_nearest_point,
 )
 
 
@@ -78,11 +79,27 @@ def tiles(layer_id: str):
 
 
 @app.get("/value/{layer_id}")
-def value(layer_id: str, lat: float, lon: float):
+def value(
+    layer_id: str,
+    lat: float,
+    lon: float,
+    radius_m: float = Query(50, gt=0, le=20000),
+):
     cfg = get_layer_config(layer_id)
 
     if cfg is None:
         raise HTTPException(status_code=404, detail="Layer not found")
+
+    if cfg["type"] == "points":
+        depth, text = query_nearest_point(cfg, lon, lat, radius_m)
+        return {
+            "layer_id": layer_id,
+            "lat": lat,
+            "lon": lon,
+            "unit": cfg["unit"],
+            "value": depth,
+            "text": text,
+        }
 
     try:
         img = get_layer_image(cfg)

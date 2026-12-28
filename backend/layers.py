@@ -138,6 +138,63 @@ def get_layer_image(cfg):
     return img
 
 
+def _point_collection(cfg):
+    """Study-area points that have a value.
+
+    Geometry is rebuilt from the lon/lat columns: about 2,400 rows, including
+    every Homer Drawdown point, have coordinates there but no geometry.
+    """
+    lon, lat = cfg["lon_field"], cfg["lat_field"]
+
+    def locate(feature):
+        coords = ee.List([feature.getNumber(lon), feature.getNumber(lat)])
+        return feature.setGeometry(ee.Geometry.Point(coords))
+
+    return (
+        ee.FeatureCollection(cfg["asset"])
+        .filter(ee.Filter.notNull([lon, lat, cfg["value_field"]]))
+        .filter(ee.Filter.eq(cfg["study_area_field"], 1))
+        .map(locate)
+    )
+
+
+def _styled_points(cfg):
+    """Fixed-size dots, with present (>= threshold) drawn over absent."""
+    points = _point_collection(cfg)
+    colors = {c["value"]: c["color"] for c in cfg["classes"]}
+
+    def dots(condition, value, outline):
+        return points.filter(condition(cfg["value_field"], cfg["threshold"])).style(
+            pointSize=cfg["point_size"], color=outline, fillColor=colors[value], width=1
+        )
+
+    return ee.ImageCollection(
+        [dots(ee.Filter.lt, 0, "000000"), dots(ee.Filter.gte, 1, "ffffff")]
+    ).mosaic()
+
+
+def query_nearest_point(cfg, lon, lat, radius_m):
+    """(value, text) of the point nearest a click, or (None, text) if none."""
+    click = ee.Geometry.Point([lon, lat])
+    nearest = (
+        _point_collection(cfg)
+        .filterBounds(click.buffer(radius_m))
+        .map(lambda f: f.set("_distance", f.geometry().distance(click, 1)))
+        .sort("_distance")
+        .limit(1)
+        .getInfo()["features"]
+    )
+    if not nearest:
+        return None, "No point here"
+
+    props = nearest[0]["properties"]
+    value = props[cfg["value_field"]]
+    status = "present" if value >= cfg["threshold"] else "absent"
+    # Depths inferred from a Histosol classification are minimums.
+    inferred = "taxonomy-inferred minimum" in (props.get(cfg["source_field"]) or "")
+    return value, f"{'At least ' if inferred else ''}{value:g}{cfg['unit']} ({status})"
+
+
 def get_display_image(cfg):
     """(image, vis params) for tiles.
 
@@ -145,6 +202,9 @@ def get_display_image(cfg):
     remapped to 0..n-1 in `classes` order and drawn with one color per class.
     remap() masks every value not listed, so e.g. 0 = absent draws nothing.
     """
+    if cfg["type"] == "points":
+        return _styled_points(cfg), {}
+
     img = get_layer_image(cfg)
 
     if cfg["legend_type"] != "categorical":
@@ -179,6 +239,7 @@ def public_layer_metadata():
             "legend_type": cfg["legend_type"],
             "classes": cfg.get("classes", []),
             "absent_label": cfg.get("absent_label"),
+            "click_radius_px": cfg.get("click_radius_px"),
             "default_visible": cfg.get("default_visible", False),
             "opacity": cfg.get("opacity", 0.8),
         }

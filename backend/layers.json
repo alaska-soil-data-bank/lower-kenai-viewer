@@ -29,6 +29,27 @@
     ],
     "absent_label": "Not masked"
   },
+  "field_points": {
+    "name": "Harmonized source field data (NASIS, Gracz, Homer Drawdown)",
+    "group": "Field data",
+    "type": "points",
+    "asset": "projects/ee-jeli0026/assets/lower_kenai/lowerkenai_gracz_nasis_aksdb_drawdown_combined_final",
+    "lon_field": "lon_wgs84",
+    "lat_field": "lat_wgs84",
+    "value_field": "peat_depth",
+    "source_field": "peat_dep_2",
+    "study_area_field": "in_project",
+    "threshold": 40,
+    "point_size": 3,
+    "click_radius_px": 8,
+    "unit": " cm",
+    "legend_type": "categorical",
+    "opacity": 1,
+    "classes": [
+      {"value": 1, "label": "≥ 40 cm of organic materials (present)", "color": "000000"},
+      {"value": 0, "label": "< 40 cm of organic materials (absent)", "color": "ffffff"}
+    ]
+  },
   "peat_agreement": {
     "name": "Number of maps showing peatland (of 6)",
     "group": "Peatland agreement",

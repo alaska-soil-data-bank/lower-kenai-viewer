@@ -52,6 +52,10 @@ Colors:
 - **Soil & Land Use Mask**: same asset, coastal water fill and rule as aksdb-viewer, clipped to the
   study area. AKSDB predictions are hidden where it shows water, snow/ice or urban (codes 101–103,
   `exclude_under_mask`), and clicks there return "No data". Other sources are not masked.
+- **Field data**: study-area points with a `peat_depth` value (`peat_depth_best`, cut to 10 characters
+  by the shapefile). Black = at least 40 cm, white = less. Locations come from `lon_wgs84` /
+  `lat_wgs84`, because many rows, including all Homer Drawdown points, have no geometry in the
+  asset. Depths inferred from a Histosol classification read "At least 40 cm".
 - **Peatland agreement**: how many of six maps call each 10 m cell peatland: gSSURGO deep peat
   > 10% of map unit, AKSDB deep peat binary, AKVEG peatland binary, Lara et al. (wet or moist), NWI
   peatland label (1 = peatland or 2 = maybe peatland), and Chen et al. PeatCover. Peat-ML is not included. No data

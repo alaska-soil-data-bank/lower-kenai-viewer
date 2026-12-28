@@ -227,8 +227,16 @@ map.on("click", async (e) => {
       const layer = layerMetadata[id];
       let text;
       try {
-        const data = await fetchJson(`${API_BASE}/value/${id}?lat=${lat}&lon=${lng}`);
-        text = formatValue(data.value, layer);
+        let url = `${API_BASE}/value/${id}?lat=${lat}&lon=${lng}`;
+        if (layer.click_radius_px) {
+          // Point layers: find the nearest point within a few screen pixels.
+          const edge = map.containerPointToLatLng(
+            map.latLngToContainerPoint(e.latlng).add([layer.click_radius_px, 0])
+          );
+          url += `&radius_m=${Math.min(e.latlng.distanceTo(edge), 20000)}`;
+        }
+        const data = await fetchJson(url);
+        text = data.text ?? formatValue(data.value, layer);
       } catch (error) {
         text = "Query failed";
       }
